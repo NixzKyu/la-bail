@@ -1,5 +1,5 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { TTLCache } from './ttl-cache.js';
+import { TTLCache } from '../internal/ttl-cache.js';
 import { Boom } from '@hapi/boom';
 import { AsyncLocalStorage } from 'async_hooks';
 import { Mutex } from 'async-mutex';

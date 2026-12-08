@@ -1,9 +1,9 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { PassThrough } from 'stream';
-import { prepareWAMessageMedia } from './messages.js';
-import { getImageProcessingLibrary, getStream, toBuffer } from './messages-media.js';
-import { loadFfmpeg } from './optional-media.js';
+import { prepareWAMessageMedia } from '../messages/build.js';
+import { getImageProcessingLibrary, getStream, toBuffer } from '../media/wa-media.js';
+import { loadFfmpeg } from '../media/optional.js';
 
 const AUDIO_MIMETYPES = new Set(['audio/ogg; codecs=opus', 'audio/mp4', 'audio/m4a', 'audio/x-m4a']);
 const STICKER_MIMETYPES = new Set(['image/webp', 'application/was']);

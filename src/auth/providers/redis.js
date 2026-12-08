@@ -1,5 +1,5 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { loadOptionalModule, makeAuthStateFromStore } from './auth-store.js';
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { loadOptionalModule, makeAuthStateFromStore } from '../store.js';
 const resolveCommand = (client, names) => {
     for (const name of names) {
         if (typeof client[name] === 'function') {

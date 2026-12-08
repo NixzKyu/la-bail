@@ -1,4 +1,5 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { printStartupBanner } from '../banner.js';
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import { prepareModernMessageContent } from '../messages/modern.js';
 import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../newsletter/status.js';

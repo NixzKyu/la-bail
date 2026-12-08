@@ -1,7 +1,7 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { createHash } from 'node:crypto';
-import { downloadContentFromMessage } from './messages-media.js';
-import { downloadMediaMessage, extractMessageContent, normalizeMessageContent } from './messages.js';
+import { downloadContentFromMessage } from '../media/wa-media.js';
+import { downloadMediaMessage, extractMessageContent, normalizeMessageContent } from '../messages/build.js';
 
 const DEFAULT_TTL = 60 * 60 * 1000;
 const STORE_LIMIT = 3000;

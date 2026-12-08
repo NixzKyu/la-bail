@@ -2,7 +2,32 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'crypto';
 import * as curve from 'libsignal/src/curve.js';
 import { KEY_BUNDLE_TYPE } from '../Defaults/index.js';
-export { md5, hkdf } from '@nixzzy/wangcap-id-bridge';
+
+export function md5(buffer) {
+    return createHash('md5').update(buffer).digest();
+}
+
+// HKDF-SHA256 (sync, ori Baileys compatible)
+export function hkdf(buffer, expandedLength, info) {
+    const salt = info?.salt ? Buffer.from(info.salt) : Buffer.alloc(32);
+    const infoBytes = info?.info ? Buffer.from(typeof info.info === 'string' ? info.info : info.info) : Buffer.alloc(0);
+
+    // Extract
+    const prk = createHmac('sha256', salt).update(Buffer.from(buffer)).digest();
+
+    // Expand
+    const hashLen = 32;
+    const n = Math.ceil(expandedLength / hashLen);
+    let t = Buffer.alloc(0);
+    let okm = Buffer.alloc(0);
+    for (let i = 1; i <= n; i++) {
+        t = createHmac('sha256', prk)
+            .update(Buffer.concat([t, infoBytes, Buffer.from([i])]))
+            .digest();
+        okm = Buffer.concat([okm, t]);
+    }
+    return okm.slice(0, expandedLength);
+}
 
 const { subtle } = globalThis.crypto;
 

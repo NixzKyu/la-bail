@@ -1,6 +1,6 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { prepareWAMessageMedia } from './messages.js';
-import { extractImageThumb, getHttpStream } from './messages-media.js';
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { prepareWAMessageMedia } from './build.js';
+import { extractImageThumb, getHttpStream } from '../media/wa-media.js';
 const THUMBNAIL_WIDTH_PX = 192;
 
 const getCompressedJpegThumbnail = async (url, { thumbnailWidth, fetchOpts }) => {

@@ -1,5 +1,5 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-export function makeOrderedDictionary(idGetter) {
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+export function makeOrderedDictionary(idGetter, { maxItems = 0 } = {}) {
     const array = [];
     const dict = {};
     const trimFromStart = () => {

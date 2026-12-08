@@ -1,5 +1,5 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { TTLCache } from '../Utils/ttl-cache.js';
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { TTLCache } from '../internal/ttl-cache.js';
 import { Boom } from '@hapi/boom';
 import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';

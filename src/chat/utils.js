@@ -1,23 +1,23 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
-import { expandAppStateKeys } from '@nixzzy/wangcap-id-bridge';
 import { proto } from '../../WAProto/index.js';
 import { GroupHistoryToggleMode } from '../Types/GroupMetadata.js';
 import { LabelAssociationType } from '../Types/LabelAssociation.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, jidNormalizedUser } from '../WABinary/index.js';
-import { aesDecrypt, aesEncrypt, hmacSign } from '../crypto/index.js';
+import { aesDecrypt, aesEncrypt, hmacSign, hkdf } from '../crypto/index.js';
 import { toNumber } from '../internal/generics.js';
 import { LT_HASH_ANTI_TAMPERING } from '../crypto/lt-hash.js';
 import { downloadContentFromMessage } from '../media/wa-media.js';
 import { emitSyncActionResults, processContactAction } from '../protocol/sync-action.js';
+
 const mutationKeys = (keydata) => {
-    const keys = expandAppStateKeys(keydata);
+    const expanded = hkdf(keydata, 160, { info: 'WhatsApp Mutation Keys' });
     return {
-        indexKey: keys.indexKey,
-        valueEncryptionKey: keys.valueEncryptionKey,
-        valueMacKey: keys.valueMacKey,
-        snapshotMacKey: keys.snapshotMacKey,
-        patchMacKey: keys.patchMacKey
+        indexKey: expanded.slice(0, 32),
+        valueEncryptionKey: expanded.slice(32, 64),
+        valueMacKey: expanded.slice(64, 96),
+        snapshotMacKey: expanded.slice(96, 128),
+        patchMacKey: expanded.slice(128, 160)
     };
 };
 const generateMac = (operation, data, keyId, key) => {

@@ -1,5 +1,5 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { loadOptionalModule, makeAuthStateFromStore } from './auth-store.js';
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { loadOptionalModule, makeAuthStateFromStore } from '../store.js';
 const quoteIdentifier = (name) => {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
         throw new Error(`table name must be a plain identifier, got ${JSON.stringify(name)}`);

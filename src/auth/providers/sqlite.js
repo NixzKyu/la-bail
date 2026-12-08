@@ -1,7 +1,7 @@
-/* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { proto } from '../../WAProto/index.js';
-import { initAuthCreds } from './auth-utils.js';
-import { BufferJSON } from './generics.js';
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { proto } from '../../../WAProto/index.js';
+import { initAuthCreds } from '../utils.js';
+import { BufferJSON } from '../../internal/generics.js';
 async function loadBetterSqlite3() {
     try {
 

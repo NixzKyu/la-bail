@@ -5,7 +5,7 @@ export function makeMessagesRecvSocket(config: any): {
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
-    messageRetryManager: import("../Utils/message-retry-manager.js").MessageRetryManager | null;
+    messageRetryManager: import("../messages/retry.js").MessageRetryManager | null;
     userDevicesCache: any;
     devicesMutex: {
         mutex(code: any): any;
@@ -359,8 +359,18 @@ export function makeMessagesRecvSocket(config: any): {
     sendWAMBuffer: (wamBuffer: any) => Promise<any>;
     executeUSyncQuery: (usyncQuery: any) => Promise<any>;
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
-    onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
-    getUsernames: (...jids: any[]) => Promise<any>;
+    onWhatsAppUsername: (...usernames: (string | {
+        username: string;
+        pin?: string;
+        usernameKey?: string;
+    })[]) => Promise<Array<{
+        jid: string;
+        exists: boolean;
+    }>>;
+    getUsernames: (...jids: (string | string[])[]) => Promise<Array<{
+        jid: string;
+        username: string;
+    }>>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

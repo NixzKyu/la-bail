@@ -5,6 +5,17 @@ export class USyncUsernameProtocol {
         tag: string;
         attrs: {};
     };
-    getUserElement(user: any): null;
-    parser(node: any): any;
+    getUserElement(user: {
+        username?: string;
+    }): {
+        tag: string;
+        attrs: {
+            username: string;
+        };
+    } | null;
+    parser(node: {
+        tag: string;
+        attrs: Record<string, string>;
+        content?: unknown;
+    }): string | UsyncProtocolError | null;
 }

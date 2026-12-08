@@ -1,13 +1,14 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { assertNodeErrorFree } from '../../WABinary/index.js';
 export class USyncContactProtocol {
-    constructor() {
+    constructor(addressingMode) {
         this.name = 'contact';
+        this.addressingMode = addressingMode;
     }
     getQueryElement() {
         return {
             tag: 'contact',
-            attrs: {}
+            attrs: this.addressingMode === 'lid' ? { addressing_mode: 'lid' } : {}
         };
     }
     getUserElement(user) {
@@ -36,16 +37,28 @@ export class USyncContactProtocol {
                 }
             };
         }
-        return {
-            tag: 'contact',
-            attrs: {}
-        };
+        return null;
     }
     parser(node) {
-        if (node.tag === 'contact') {
-            assertNodeErrorFree(node);
-            return node?.attrs?.type === 'in';
+        if (node.tag !== 'contact') {
+            return null;
         }
-        return false;
+        const errorNode = getBinaryNodeChild(node, 'error');
+        if (errorNode) {
+            return {
+                errorCode: errorNode.attrs.code ?? null,
+                errorText: errorNode.attrs.text ?? null
+            };
+        }
+        const result = {
+            type: node?.attrs?.type ?? null
+        };
+        if (typeof node?.attrs?.username === 'string') {
+            result.username = node.attrs.username;
+        }
+        if (typeof node?.content === 'string') {
+            result.content = node.content;
+        }
+        return result;
     }
 }

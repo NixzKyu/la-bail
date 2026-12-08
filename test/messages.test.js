@@ -5,10 +5,10 @@
  * Not affiliated with, endorsed by, or sponsored by WhatsApp/Meta.
  */
 import { test } from 'node:test';
-import { getImageProcessingLibrary } from '../src/Utils/messages-media.js';
+import { getImageProcessingLibrary } from '../src/media/wa-media.js';
 import assert from 'node:assert/strict';
-import { FUTURE_PROOF_MESSAGE_KEYS, generateWAMessageContent, extractMessageContent, generateWAMessage, getContentType, nativeFlowButtonsViolateConstraints, normalizeMessageContent } from '../src/Utils/messages.js';
-import { NATIVE_FLOW_BUTTON_LIMIT, checkNativeFlowButtons, getNativeFlowNameByButtonName } from '../src/Utils/native-flow.js';
+import { FUTURE_PROOF_MESSAGE_KEYS, generateWAMessageContent, extractMessageContent, generateWAMessage, getContentType, nativeFlowButtonsViolateConstraints, normalizeMessageContent } from '../src/messages/build.js';
+import { NATIVE_FLOW_BUTTON_LIMIT, checkNativeFlowButtons, getNativeFlowNameByButtonName } from '../src/messages/native-flow.js';
 import { promises as fs, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,7 +24,7 @@ import { getMessageReportingToken, shouldIncludeReportingToken } from '../src/Ut
 import { buildSpamListNode, readSpamReportResult } from '../src/Socket/chats.js';
 import { buildMemberLabelMessage } from '../src/Socket/messages-send.js';
 import { DEFAULT_CACHE_MAX_KEYS, MEMBER_LABEL_MAX_LENGTH } from '../src/Defaults/index.js';
-import { TTLCache } from '../src/Utils/ttl-cache.js';
+import { TTLCache } from '../src/internal/ttl-cache.js';
 import { SPAM_FLOWS } from '../src/Types/index.js';
 
 const JPEG_320x200_BASE64 = '/9j/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCADIAUADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AmAQ2gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==';
@@ -740,6 +740,13 @@ test('view-once-text', async () => {
     const v1 = await generateWAMessageContent({ text: 'halo', viewOnce: true }, { upload });
     assert.equal(v1.viewOnceMessage.message.extendedTextMessage.viewOnce, true);
 
+    // spoiler wraps first, so the view-once marker has to reach through the wrapper.
+    const spoiler = await generateWAMessageContent({ text: 'rahasia', spoiler: true, viewOnce: true }, { upload });
+    const spoilerInner = spoiler.viewOnceMessage.message.spoilerMessage.message.extendedTextMessage;
+    assert.equal(spoilerInner.viewOnce, true);
+    assert.equal(spoilerInner.contextInfo.isSpoiler, true);
+    assert.equal(normalizeMessageContent(spoiler).extendedTextMessage.text, 'rahasia');
+
     const polos = await generateWAMessageContent({ text: 'biasa' }, { upload });
     assert.equal(polos.viewOnceMessageV2Extension ?? null, null);
     assert.equal(polos.extendedTextMessage.viewOnce ?? null, null);
@@ -956,7 +963,7 @@ test('inline-skdm', async () => {
     assert.equal(getContentType(dengan), 'extendedTextMessage', 'SKDM sebaris tidak boleh dikira tipe konten');
     assert.equal(getContentType({ conversation: 'halo', senderKeyDistributionMessage: {} }), 'conversation');
 
-    const decode = readFileSync(new URL('../src/Utils/decode-wa-message.js', import.meta.url), 'utf8');
+    const decode = readFileSync(new URL('../src/messages/decode.js', import.meta.url), 'utf8');
     assert.ok(decode.includes('if (msg.senderKeyDistributionMessage)'), 'penerima memproses SKDM sebaris');
     assert.ok(decode.includes('processSenderKeyDistributionMessage'), 'lalu meneruskan kontennya');
 });
@@ -1278,7 +1285,7 @@ test('airich-namespace', async () => {
 
     const members = [...Object.keys(extras), ...Object.keys(metaai)].filter(name => name !== 'default');
     assert.equal(new Set(members).size, members.length, 'extras and metaai must not export the same name twice');
-    assert.equal(members.length, 186, 'the README quotes this count, update both together');
+    assert.equal(members.length, 198, 'the README quotes this count, update both together');
 
     for (const name of members) {
         assert.equal(AIRich[name], (extras[name] ?? metaai[name]), `AIRich.${name} has to be the same member as the named export`);
@@ -1388,7 +1395,7 @@ test('airich-quota-upsell', async () => {
     });
 
     const primitive = section.view_model.primitive;
-    assert.equal(section.__typename, 'GenAIUnifiedResponseSection');
+    assert.equal('__typename' in section, false, 'sections go over the wire as { view_model }');
     assert.equal(primitive.__typename, 'GenAIMetaSubsQuotaUpsellPrimitive');
     assert.deepEqual(Object.keys(primitive).sort(), [
         '__typename', 'benefit_type', 'body', 'body_line1', 'body_line2', 'buttons', 'meter_usage_type', 'title'
@@ -1409,14 +1416,15 @@ test('airich-section-typename', async () => {
     const { AIRich } = await import('../src/index.js');
 
     const bare = { view_model: { __typename: 'GenAISingleLayoutViewModel', primitive: { __typename: 'GenAIMarkdownTextUXPrimitive', text: 'halo' } } };
-    assert.equal(AIRich.normalizeSection(bare).__typename, 'GenAIUnifiedResponseSection');
-    assert.equal(Object.keys(AIRich.normalizeSection(bare))[0], '__typename', 'the stamp goes first, the way newLayout writes it');
+    assert.equal(AIRich.normalizeSection(bare), bare);
+    assert.equal(AIRich.normalizeSection(bare).__typename, undefined);
 
-    const already = AIRich.newLayout('Single', { __typename: 'GenAIDividerPrimitive' });
-    assert.equal(AIRich.normalizeSection(already), already, 'a section that already carries one is returned untouched');
+    const built = AIRich.newLayout('Single', { __typename: 'GenAIDividerPrimitive' });
+    assert.equal('__typename' in built, false, 'newLayout does not stamp a section wrapper');
+    assert.equal(AIRich.normalizeSection(built), built, 'a section that carries one is returned untouched');
 
     const rich = new AIRich({}).addSection(bare).addFooterSection({ view_model: { __typename: 'GenAISingleLayoutViewModel', primitive: { __typename: 'GenAIDividerPrimitive' } } });
-    assert.equal(rich.sections[0].__typename, 'GenAIUnifiedResponseSection', 'a builder that omits the section typename still gets a valid section');
+    assert.equal(rich.sections[0].__typename, undefined, 'the builder does not invent a section wrapper');
     assert.equal(bare.__typename, undefined, 'the caller object is never mutated');
 });
 

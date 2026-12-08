@@ -1,37 +1,18 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 export class USyncContactProtocol {
     name: string;
+    addressingMode: string | undefined;
+    constructor(addressingMode?: string);
     getQueryElement(): {
         tag: string;
-        attrs: {};
+        attrs: {
+            addressing_mode?: string;
+        };
     };
     getUserElement(user: any): {
         tag: string;
-        attrs: {
-            type?: undefined;
-        };
-        content: any;
-    } | {
-        tag: string;
-        attrs: {
-            lid?: any;
-            pin?: any;
-            username: any;
-            type?: undefined;
-        };
-        content?: undefined;
-    } | {
-        tag: string;
-        attrs: {
-            type: any;
-        };
-        content?: undefined;
-    } | {
-        tag: string;
-        attrs: {
-            type?: undefined;
-        };
-        content?: undefined;
-    };
-    parser(node: any): boolean;
+        attrs: Record<string, any>;
+        content?: any;
+    } | null;
+    parser(node: any): UsyncContactResult | UsyncContactError | null;
 }

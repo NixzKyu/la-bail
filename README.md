@@ -877,6 +877,7 @@ sock.ev.process(async (events) => {
 | `chats.upsert` / `chats.update` / `chats.delete` | daftar chat berubah |
 | `chats.lock` | satu chat dikunci atau dibuka |
 | `contacts.upsert` / `contacts.update` | kontak berubah |
+| `username.update` | username akun sendiri atau kontak berubah |
 | `presence.update` | sedang menulis, merekam, online |
 | `blocklist.update` | daftar blokir berubah |
 | `settings.update` | pengaturan privasi atau akun berubah |
@@ -1634,7 +1635,9 @@ MB.isWebSupportedButtonName('quick_reply')  // true
 
 Tergambar di mana-mana: `quick_reply`, `cta_url`, `cta_call`, `cta_copy`, `cta_catalog`, `catalog_message`, `galaxy_message`, `order_status`, `payment_reminder`, `booking_confirmation`, `payment_request`, `api_signup`, `inapp_signup`, `cta_app`, `form_message`.
 
-Hanya Android: `single_select`, `send_location`, `address_message`, `cta_reminder`, `cta_cancel_reminder`.
+Hanya Android: `single_select`, `send_location`, `address_message`, `cta_reminder`, `cta_cancel_reminder`, `account_authentication_request`.
+
+In-thread authentication Android memakai native flow `account_authentication_request`. `MB.accountAuthenticationRequest({ businessId, ttlMinutes })` dan `MB.accountAuthenticationResponse({ businessScopedPasskeyHash, status })` membangun objek pembungkus yang siap dijadikan `nativeFlowMessage.messageParamsJson`; kuncinya `business_id`/`ttl_minutes` untuk permintaan dan `business_scoped_passkey_hash`/`status` untuk jawaban. `MB.IN_THREAD_AUTH_STATUS` mendaftar `VERIFIED`, `VERIFICATION_FAILED`, `INTERACTION_CANCELED`, dan `UNSUPPORTED`.
 
 Dua batas, dibaca dari klien, bukan dikira-kira:
 
@@ -2185,7 +2188,7 @@ await MB.sendAIRichMessage(sock, jid, {
 })
 ```
 
-`AIRichMessage.text`, `inlineImage`, `table`, dan `contentItems` adalah pabrik submessage; `AIRichMessage.textSection` dan `nativeFlowSection` adalah pabrik section. `AIRichMessage.submessage(kind, payload)` memilih pabrik berdasarkan `AI_RICH_SUBMESSAGE_KINDS` (`text`, `inline_image`, `table`, `content_items`). Konteks penerusan yang dipasang `AIRich.build` kini menyertakan `botMessageSharingInfo` dengan `botEntryPointOrigin: 31` (`META_AI_FORWARD`) dan `forwardScore` yang sama dengan `forwardingScore`, persis dua field yang diisi generator resmi; keduanya bisa dimatikan lewat opsi `messageSharing`/`forwarded`. `AIRich.addSubmessage` juga sudah bisa dipakai tanpa section, jadi submessage bisa ditempel ke pesan yang sectionnya kosong.
+`AIRichMessage.text`, `inlineImage`, `table`, `contentItems`, `gridImage`, `code`, `dynamic`, `map`, dan `latex` adalah pabrik submessage; `AIRichMessage.textSection` dan `nativeFlowSection` adalah pabrik section. `AIRichMessage.submessage(kind, payload)` memilih pabrik berdasarkan `AI_RICH_SUBMESSAGE_KINDS` (`text`, `inline_image`, `table`, `content_items`, `grid_image`, `code`, `dynamic`, `map`, `latex`). `gridImage` menerima `gridImageUrl` atau `imageUrls`; `code` menerima `language` dan `blocks` (string atau objek `highlightType`/`codeContent`); `dynamic` menerima `type`, `version`, `url`, dan `loopCount`; `map` menerima koordinat pusat, delta, `annotations`, dan `showInfoList`; `latex` menerima `text` atau `expressions`. Konteks penerusan yang dipasang `AIRich.build` kini menyertakan `botMessageSharingInfo` dengan `botEntryPointOrigin: 31` (`META_AI_FORWARD`) dan `forwardScore` yang sama dengan `forwardingScore`, persis dua field yang diisi generator resmi; keduanya bisa dimatikan lewat opsi `messageSharing`/`forwarded`. `AIRich.addSubmessage` juga sudah bisa dipakai tanpa section, jadi submessage bisa ditempel ke pesan yang sectionnya kosong.
 
 Peringatan render A2UI tetap berlaku untuk bentuk apa pun: lihat [Kartu A2UI](#kartu-a2ui).
 
@@ -2427,7 +2430,7 @@ rich.addSection(MB.customSection('GenAITopicLinkItem', { title: 'Bali' }, { layo
 await rich.send(jid)
 ```
 
-`addSection` dan `addFooterSection` menambal satu hal yang mudah terlewat kalau section-nya dibangun di luar pabrik ini: section tanpa `__typename` distempel `GenAIUnifiedResponseSection` sebelum masuk. Objek yang kamu serahkan tidak diubah, yang sudah membawa typename dilewatkan apa adanya, dan `AIRich.normalizeSection(section)` terbuka kalau kamu butuh menambalnya sendiri. Tanpa stempel itu klien tidak punya apa pun untuk mendispatch section-nya, dan seluruh kartu keluar kosong.
+Section tidak pernah diberi `__typename` pembungkus. Payload Meta AI yang diteruskan klien berbentuk `{ view_model }` per section, dan itulah yang dikirim `newLayout`/`addSection`: menambahkan `__typename: 'GenAIUnifiedResponseSection'` di tingkat section justru membuat kartu kosong di klien, karena parser membaca `section.view_model` dan tidak memakai wrapper itu untuk dispatch. Objek yang kamu serahkan tidak diubah, dan `AIRich.normalizeSection(section)` kini meneruskan section apa adanya. Satu-satunya section yang memang membawa wrapper itu adalah `addSuggest`, karena payload saran Meta AI sendiri memakainya.
 
 Enum untuk semua yang di atas ikut bersama builder-nya: `MapQueryStatus`, `PlaceDetailsItemType`, `PlaceOpeningStatus`, `PlacePriceLevel`, `SportsLeague`, `SportsGameStatus`, `SportsSeasonType`, `CompactEntityType`, `CompactEntityActionType`, `ActionListRowType`, `SocialEntityItemType`, `SourceApp`, `PostType`, `PostOrientation`, `ProductSourceType`, `SearchPlannerStepStatus`, `OrchestratorSearchEngine`, `ProfessionalConsentStatus`, `AccountLinkingIntegration`, `AccountLinkingStatus`, `CalendarEventOperation`, `CalendarEventState`, `WidgetCtaKind`, `WidgetCtaState`, `MultipleResponseLayoutType`, `ThreadSurfingEntityType`, `ThreadSurfingActionType`, `MediaShape`, `MediaHorizontalAlignment`, `MediaVerticalAlignment`, `AddonActionAlignment`, `ImageAssetQueryStatus`, `CodeBlockType`, `FollowUpSuggestionCategory`, `InformTreatmentRenderingType`, `UnifiedResponseSectionType`, dan `UnifiedResponseMessageGroupKind`.
 
@@ -2556,7 +2559,7 @@ Ada dua bentuk A2UI, dan bedanya penting:
 
 | Bentuk | Isi `data` | Bukti |
 |---|---|---|
-| Elemen siap pakai | `{"type":"info_card", …}` dan `{"type":"list_card", …}` | Android mengenal persis kedua jenis ini, dan AB prop `a2ui_supported_elements` milik WA Web berisi `"info_card, list_card"` |
+| Elemen siap pakai | `{"type":"info_card", …}`, `{"type":"list_card", …}`, `{"type":"choices", …}`, dan `{"type":"confirmation", …}` | Android mengenal keempat jenis ini; AB prop `a2ui_supported_elements` berisi `"info_card, list_card, choices, confirmation"` |
 | Pohon `createSurface` | `{version, createSurface:{surfaceId, root, components}}` | Fixture debug WA Web; renderer-nya lazy-loaded sehingga belum terverifikasi dari bundle |
 
 `sendA2UI` dan `sendA2UIBloks` mengirim elemen yang sama lewat dua pembungkus berbeda. Keduanya tetap bergantung pada gerbang klien di atas, jadi anggap keduanya alat untuk memverifikasi bentuk payload — bukan cara yang dijamin tampil:
@@ -2571,7 +2574,7 @@ await MB.sendA2UIBloks(sock, jid, [
 
 `sendA2UIBloks` menerima pohon `components` yang sama dengan `sendA2UI` (termasuk objek `data` mentah), lalu membungkusnya lewat `AIRich` + `bloksSection`. `buildA2UISection(components, options)` mengembalikan section-nya kalau kamu mau merangkai sendiri ke builder `AIRich`.
 
-Karena Android hanya menggambar `info_card` dan `list_card`, gunakan elemen itu untuk jalur yang paling pasti. Helper `a2uiInfoCard`/`a2uiListCard` merakit objeknya, dan kedua `sendA2UI`/`sendA2UIBloks` menerima elemen apa pun lewat `data`:
+Karena Android hanya menggambar `info_card`, `list_card`, `choices`, dan `confirmation`, gunakan elemen itu untuk jalur yang paling pasti. Helper `a2uiInfoCard`/`a2uiListCard`/`a2uiChoices`/`a2uiConfirmation` merakit objeknya, dan kedua `sendA2UI`/`sendA2UIBloks` menerima elemen apa pun lewat `data`:
 
 ```js
 await MB.sendA2UI(sock, jid, [], {
@@ -2610,6 +2613,8 @@ Layout-nya daftar datar yang dialamati lewat id: tepat satu komponen harus berna
 | `a2uiCard(id, child)` | `Card` — menerima satu id anak, bukan array |
 | `a2uiInfoCard({ title, body, … })` | `{"type":"info_card", …}` — elemen siap pakai, bukan pohon `createSurface` |
 | `a2uiListCard({ title, body, … })` | `{"type":"list_card", …}` |
+| `a2uiChoices({ title, options, … })` | `{"type":"choices", …}` |
+| `a2uiConfirmation({ title, body, … })` | `{"type":"confirmation", …}` |
 
 Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis tangan komponen yang belum dicakup helper-nya. `root` selalu ikut; `catalogId`, `sendDataModel`, dan `version` hanya dikirim kalau kamu mengisinya:
 
@@ -2624,7 +2629,7 @@ Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis ta
 }
 ```
 
-Isi `catalogId` untuk menyebut kosakata komponennya. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
+Isi `catalogId` untuk menyebut kosakata komponennya. `A2UI_VERSION` sekarang `'v0.9'`, dan `A2UI_BASIC_CATALOG` menunjuk katalog Meta `https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json`; katalog lain tersedia di `v2` sampai `v5` dengan pola URL yang sama. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
 
 Kartu A2UI dan button native-flow hidup di `interactiveMessage` yang sama, dan begitulah kartunya mendapat baris button di bawahnya. `decodeBloksWidget(msg)` membacanya kembali, dengan `params` yang sudah di-parse.
 
@@ -2951,7 +2956,6 @@ Kamu bisa memberi keduanya. Kontainer tab-nya ditambahkan **setelah** `content` 
   "response_id": "183d0aee-fb35-4349-8bc5-7793b11859db",
   "sections": [
     {
-      "__typename": "GenAIUnifiedResponseSection",
       "view_model": {
         "__typename": "GenAISingleLayoutViewModel",
         "primitive": {
@@ -2975,7 +2979,6 @@ Kamu bisa memberi keduanya. Kontainer tab-nya ditambahkan **setelah** `content` 
               "tab_header": "Dino Runner",
               "sections": [
                 {
-                  "__typename": "GenAIUnifiedResponseSection",
                   "view_model": {
                     "__typename": "GenAISingleLayoutViewModel",
                     "primitive": { "__typename": "GenAIaeacdsnwHtmlPrimitive", "payload": "<body…>" }
@@ -3021,7 +3024,6 @@ await sock.relayMessage(m.chat, {
             response_id: '183d0aee-fb35-4349-8bc5-7793b11859db',
             sections: [
               {
-                __typename: 'GenAIUnifiedResponseSection',
                 view_model: {
                   __typename: 'GenAISingleLayoutViewModel',
                   primitive: { __typename: 'GenAIMarkdownTextUXPrimitive', text: '> Dino Runner' }
@@ -3040,7 +3042,6 @@ await sock.relayMessage(m.chat, {
                         tab_header: 'Dino Runner',
                         sections: [
                           {
-                            __typename: 'GenAIUnifiedResponseSection',
                             view_model: {
                               __typename: 'GenAISingleLayoutViewModel',
                               primitive: {
@@ -3077,7 +3078,7 @@ Builder-nya tetap layak dipakai — ia membangkitkan id-nya, membuang field koso
 
 | Konstanta | Nilai | Tempatnya |
 | --- | --- | --- |
-| `AI_RICH_SECTION_TYPENAME` | `GenAIUnifiedResponseSection` | setiap section, tingkat atas maupun tersarang |
+| `AI_RICH_SECTION_TYPENAME` | `GenAIUnifiedResponseSection` | hanya section `addSuggest`; section lain dikirim sebagai `{ view_model }` |
 | `AI_RICH_UNIFIED_RESPONSE_TYPENAME` | `XMSGGenAIUnifiedResponse` | akar unified response-nya |
 | `EMBEDDED_SCREEN_TABBED_TYPENAME` | `FOAEmbeddedScreenContentTabbed` | entri `content` yang memegang tab |
 | `EMBEDDED_SCREEN_TAB_TYPENAME` | `FOAUnifiedResponseTab` | satu tab, kalau kamu mau ia diberi nama |
@@ -3085,10 +3086,10 @@ Builder-nya tetap layak dipakai — ia membangkitkan id-nya, membuang field koso
 
 Asal-usulnya, supaya kamu bisa memeriksanya sendiri:
 
-- `GenAIUnifiedResponseSection` dan `XMSGGenAIUnifiedResponse` ada di bundle WhatsApp Web, di perintah debug `injectRichResponseTestMessage`, yang membangun bentuk section itu persis.
+- `GenAIUnifiedResponseSection` dan `XMSGGenAIUnifiedResponse` ada di bundle WhatsApp Web, di perintah debug `injectRichResponseTestMessage`. Debug injector itu bukan jalur forward yang sebenarnya: payload Meta AI yang diteruskan tidak memasang wrapper `__typename` di section, dan `XMSGGenAIUnifiedResponse` hanya dipakai sebagai tipe akar di sisi model.
 - Tiga nama `FOA…` itu model Kotlin klien Android: `FOAEmbeddedScreenContentTabbedImpl.kt`, `FOAUnifiedResponseTabImpl.kt`, `FOAUnifiedResponseEmbeddedScreenImpl.kt`. Nama field `embedded_screens`, `tab_header`, `step_entries`, dan `poll_id` ada di dex yang sama.
 
-Section selalu mendapat typename-nya. Layar dan tab-nya tetap tanpa tipe kecuali kamu memintanya:
+Section dikirim sebagai `{ view_model }` tanpa wrapper `__typename`; layar dan tab-nya juga tetap tanpa tipe kecuali kamu memintanya:
 
 ```js
 import { MB } from '@nixzzy/la-bail'
@@ -3126,7 +3127,7 @@ Baris terakhir itu penting. Seperti pada `htmlSection`, **Android tidak membandi
 | `id` | `id` | UUID dibangkitkan kalau dihilangkan |
 | `tabHeader` | `tab_header` | label di strip tab-nya |
 | `header` | `header` | diteruskan apa adanya |
-| `sections` | `sections` | masing-masing mendapat `GenAIUnifiedResponseSection` |
+| `sections` | `sections` | diteruskan apa adanya; tidak ada wrapper yang ditambahkan |
 | `typename` | `__typename` | dihilangkan kecuali diberikan |
 
 `embeddedTabbedContent(tabs, { typename })` membangun kontainernya sendiri, untuk saat kamu mau menaruhnya di dalam `content` secara manual.
@@ -3362,6 +3363,7 @@ import {
   channelSticker,
   linkSticker,
   musicSticker,
+  stickerMessageSticker,
   StatusLinkType
 } from '@nixzzy/la-bail'
 
@@ -3394,6 +3396,7 @@ Opsinya `statusStickers`, bukan `stickers` — kunci itu sudah dipakai untuk mem
 | `linkSticker` | `tapAction` + `statusLinkType` | `url`, `title` opsional |
 | `musicSticker` | `embeddedContent.embeddedMusic` | `songId` atau `mediaId`, plus `title`, `author`, `startTimeMs`, `durationMs`, field artwork |
 | `messageSticker` | `embeddedContent.embeddedMessage` | `message` yang ditanam, `stanzaId` opsional |
+| `stickerMessageSticker` | `sticker` | `sticker` berupa `Message.StickerMessage` yang sudah dibangun |
 
 `location`, `newsletter`, `embeddedAction`, dan `tapAction` itu satu `oneof` di protobuf, jadi satu stiker membawa tepat satu di antaranya — menyerahkan dua akan melempar error, bukan membuang salah satunya tanpa suara. Musik dan pesan tertanam duduk di luar kelompok itu dan bisa dipasangkan dengan sebuah aksi.
 
@@ -4184,6 +4187,31 @@ displayUsername('nixzzy')            // '@nixzzy'
 ```
 
 `@` di depan dilepas untukmu, jadi `setUsername('@la-bail')` dan `setUsername('la-bail')` itu panggilan yang sama.
+
+#### Username di pesan masuk
+
+Username yang ikut di stanza masuk tidak dibuang. Bentuknya mengikuti asal datanya:
+
+| Lokasi | Isi |
+|---|---|
+| `msg.key.remoteJidUsername` | username lawan chat pada pesan satu-satu |
+| `msg.key.participantUsername` | username pengirim pada pesan grup |
+| `authorUsername` | username pembuat perubahan di `group-participants.update`, `groups.update`, dan `group.join-request` |
+
+Saat pesan masuk membawa username, library juga memancarkan `contacts.update` dengan `{ id, username }`, jadi store kontak bisa langsung memakainya tanpa query tambahan.
+
+Perubahan username dari server ditangani sebagai event, bukan dibiarkan lewat `mex.notification`:
+
+```js
+sock.ev.on('username.update', (update) => {
+  console.log(update.operation) // UsernameSetNotification, UsernameDeleteNotification, ...
+  console.log(update.id, update.username)
+})
+```
+
+Empat operasi yang dipetakan: `UsernameSetNotification`, `UsernameDeleteNotification`, `UsernameUpdateNotification`, dan `AccountSyncUsernameNotification`. Payload `username.update` selalu berisi `operation`, `id`, `username`, `displayName`, `state`, `pin`, `context`, `hash`, `self`, dan `hasInfo`. Untuk notifikasi side-sub, `id` bernilai `null` dan `hash` diisi hash kontak karena library tidak menyimpan database kontak. Untuk `AccountSyncUsernameNotification`, `self` bernilai `true`; kalau payload membawa `username_info`, `creds.me.username` ikut diperbarui dan `creds.update` dipancarkan.
+
+`username.update` tidak dibuffer selama sinkronisasi riwayat, jadi event ini selalu sampai segera.
 
 ### Info / Status Teks
 

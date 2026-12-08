@@ -1,6 +1,6 @@
 /* La-Bail maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 export default makeWASocket;
-declare function makeWASocket(config: any): {
+declare function makeWASocket(config: UserFacingSocketConfig): {
     communityQuery: (jid: any, type: any, content: any) => Promise<any>;
     communityMetadata: (jid: any) => Promise<{
         id: any;
@@ -269,9 +269,9 @@ declare function makeWASocket(config: any): {
         stickerOptions?: Record<string, any>;
         audioOptions?: Record<string, any>;
     }, options?: any) => Promise<import("../index.js").proto.WebMessageInfo>;
-    setThemeGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
-    setThemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
-    setTgemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
+    setThemeGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
+    setThemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
+    setTgemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;
     executeWMexQuery: (variables: any, queryId: any, dataPath: any) => Promise<any>;
     newsletterCreate: (name: any, description: any) => Promise<{
@@ -569,8 +569,18 @@ declare function makeWASocket(config: any): {
     sendWAMBuffer: (wamBuffer: any) => Promise<any>;
     executeUSyncQuery: (usyncQuery: any) => Promise<any>;
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
-    onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
-    getUsernames: (...jids: any[]) => Promise<any>;
+    onWhatsAppUsername: (...usernames: (string | {
+        username: string;
+        pin?: string;
+        usernameKey?: string;
+    })[]) => Promise<Array<{
+        jid: string;
+        exists: boolean;
+    }>>;
+    getUsernames: (...jids: (string | string[])[]) => Promise<Array<{
+        jid: string;
+        username: string;
+    }>>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

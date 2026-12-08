@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichInlineImage, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiColumn, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
+import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiColumn, a2uiConfirmation, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
 import { AIRich, Toolkit, ContentValidationError } from '../src/MessageBuilder/index.js';
-import { checkHtmlApp } from '../src/Utils/html-app.js';
+import { checkHtmlApp } from '../src/features/html-app.js';
 import { accountLinkingApp, accountLinkingSection, actionListRow, actionListSection, addonActionSection, calendarEvent, calendarWidgetSection, chainOfThoughtSection, chainingSuggestionSection, commentSection, compactEntitySection, contextualSourcesSection, customSection, locationPermissionSection, mapSection, mediaGridSection, mediaItem, multipleResponseSection, placeItem, plannerSnippetSection, plannerStep, productEntityItem, reminderSection, searchAdSection, searchPlannerSection, searchResultV2Section, sideBySideSurveyItem, socialEntityItem, sportsSection, threadSurfingItem, timestampPlaceholderSection, transparencySection, transparencySignal, videoSection, ActionListRowType, CompactEntityType, MapQueryStatus, MultipleResponseLayoutType, SearchPlannerStepStatus, SportsGameStatus, SportsLeague, forwardRichResponse, readSignedRichResponse, verifyRichResponseSignature } from '../src/MessageBuilder/metaai.js';
-import { NATIVE_FLOW_BUTTON_LIMIT, NATIVE_FLOW_NAMES, checkNativeFlowButtons, getNativeFlowNameByButtonName, isWebSupportedButtonName } from '../src/Utils/native-flow.js';
+import { IN_THREAD_AUTH_STATUS, NATIVE_FLOW_BUTTON_LIMIT, NATIVE_FLOW_NAMES, accountAuthenticationRequest, accountAuthenticationResponse, checkNativeFlowButtons, getNativeFlowNameByButtonName, isWebSupportedButtonName } from '../src/messages/native-flow.js';
 import { BOT_SIGNATURE_ROOT_CERTIFICATE, constructSignaturePayload, loadBotSignatureRoot, verifyBotSignature } from '../src/MessageBuilder/bot-signature.js';
 import { X509Certificate, sign as cryptoSign, createPrivateKey } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -18,7 +18,7 @@ const protocolOf = message => message?.botForwardedMessage?.message?.protocolMes
 
 test('a2ui', async () => {
     assert.equal(A2UI_VERSION, 'v0.9');
-    assert.equal(A2UI_BASIC_CATALOG, 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json');
+    assert.equal(A2UI_BASIC_CATALOG, 'https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json');
 
     assert.deepEqual(a2uiText('t', 'Halo'), { id: 't', component: 'Text', text: 'Halo', variant: 'body' });
     assert.deepEqual(a2uiText('t', 'Judul', { variant: 'h1' }).variant, 'h1');
@@ -50,6 +50,9 @@ test('a2ui', async () => {
     const infoCard = a2uiInfoCard({ title: '✨ MENU', body: 'Pilih kategori' });
     assert.deepEqual(infoCard, { type: 'info_card', title: '✨ MENU', body: 'Pilih kategori' });
     assert.equal(a2uiListCard().type, 'list_card');
+    assert.equal(a2uiChoices({ title: 'Pilih' }).type, 'choices');
+    assert.equal(a2uiConfirmation({ title: 'Setuju?' }).type, 'confirmation');
+    assert.throws(() => a2uiChoices([]), TypeError);
     assert.throws(() => a2uiInfoCard([]), TypeError);
     assert.equal(a2uiFallback([a2uiText('t', 'Halo'), { type: 'info_card', title: 'Judul' }]), 'Halo\nJudul');
     assert.equal(a2uiFallback(null), '');
@@ -271,7 +274,7 @@ test('auto-height', async () => {
 test('bloks-widget', async () => {
     assert.equal(BLOKS_A2UI_TYPE, 'im_a2ui');
     assert.equal(BLOKS_A2UI_REPLY_ACTION, 'a2ui_reply_action');
-    assert.deepEqual(BLOKS_A2UI_SUPPORTED_ELEMENTS, ['info_card', 'list_card']);
+    assert.deepEqual(BLOKS_A2UI_SUPPORTED_ELEMENTS, ['info_card', 'list_card', 'choices', 'confirmation']);
     assert.equal(AI_RICH_PRIMITIVES.includes('FOABloksPrimitive'), true);
 
     const section = bloksSection(BLOKS_A2UI_TYPE, { title: 'halo' }, { uuid: 'u-1', versioningId: '123' });
@@ -325,7 +328,7 @@ test('bloks-widget', async () => {
 
     const interactive = calls[0].message.interactiveMessage;
     assert.equal(interactive.bloksWidget.type, BLOKS_A2UI_TYPE);
-    assert.equal(interactive.bloksWidget.data, '{"a2ui_supported_elements":"info_card, list_card"}');
+    assert.equal(interactive.bloksWidget.data, '{"a2ui_supported_elements":"info_card, list_card, choices, confirmation"}');
     assert.equal(interactive.body.text, 'Kartu tidak didukung di sini');
     assert.equal(interactive.header, undefined);
     assert.equal(interactive.footer, undefined);
@@ -337,7 +340,7 @@ test('bloks-widget', async () => {
     const decoded = decodeBloksWidget(calls[0].message);
     assert.equal(decoded.type, BLOKS_A2UI_TYPE);
     assert.equal(decoded.fallback, 'Kartu tidak didukung di sini');
-    assert.deepEqual(decoded.params, { a2ui_supported_elements: 'info_card, list_card' });
+    assert.deepEqual(decoded.params, { a2ui_supported_elements: 'info_card, list_card, choices, confirmation' });
 
     assert.equal(decodeBloksWidget({ message: { conversation: 'halo' } }), null);
     assert.deepEqual(
@@ -550,8 +553,7 @@ test('embedded-screen', async () => {
     assert.equal(embeddedTab({ typename: 'FOAUnifiedResponseTab' }).__typename, 'FOAUnifiedResponseTab');
     assert.throws(() => embeddedTab({ typename: '  ' }), TypeError);
 
-    /** Every section carries the section typename the client parses against. */
-    assert.equal(tab.sections[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in tab.sections[0], false);
     assert.equal(AI_RICH_SECTION_TYPENAME, 'GenAIUnifiedResponseSection');
     assert.equal(tab.sections[0].view_model.__typename, 'GenAISingleLayoutViewModel');
 
@@ -583,7 +585,7 @@ test('embedded-screen', async () => {
     /** Content and tabs can coexist: the tab container is appended after the plain sections. */
     const mixed = embeddedScreen({ content: [htmlSection('<b>intro</b>')], tabs: [tab] });
     assert.equal(mixed.content.length, 2);
-    assert.equal(mixed.content[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in mixed.content[0], false, 'a plain section stays untyped');
     assert.equal(mixed.content[1].__typename, EMBEDDED_SCREEN_TABBED_TYPENAME);
 
     assert.throws(() => embeddedScreen({ content: 'x' }), TypeError);
@@ -602,8 +604,8 @@ test('embedded-screen', async () => {
     assert.equal(decoded.embeddedScreens.length, 1);
     assert.equal(decoded.unified.embedded_screens[0].id, 'layar');
     assert.equal(decoded.unified.embedded_screens[0].content[0].view_model.primitive.payload, '<b>dalam</b>');
-    assert.equal(decoded.unified.sections[0].__typename, AI_RICH_SECTION_TYPENAME, 'the typename survives the base64 round trip');
-    assert.equal(decoded.unified.embedded_screens[0].content[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in decoded.unified.sections[0], false, 'the section goes over the wire as { view_model }');
+    assert.equal('__typename' in decoded.unified.embedded_screens[0].content[0], false);
     assert.equal(decoded.embeddedSections.length, 1);
     assert.deepEqual(decoded.embeddedTabs, []);
     assert.equal(
@@ -622,7 +624,7 @@ test('embedded-screen', async () => {
     assert.equal(screenWire.title, 'Preview');
     assert.equal(screenWire.content[0].__typename, EMBEDDED_SCREEN_TABBED_TYPENAME);
     assert.equal(screenWire.content[0].tabs[0].tab_header, 'Dino Runner');
-    assert.equal(screenWire.content[0].tabs[0].sections[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in screenWire.content[0].tabs[0].sections[0], false);
     assert.equal(screenWire.content[0].tabs[0].sections[0].view_model.__typename, 'GenAISingleLayoutViewModel');
     assert.equal(nested.embeddedTabs.length, 1);
     assert.equal(nested.embeddedSections.length, 1);
@@ -927,7 +929,7 @@ test('metaai-sections', async () => {
             timestampPlaceholderSection('baru saja')
         ];
         for (const section of sections) {
-            assert.equal(section.__typename, 'GenAIUnifiedResponseSection');
+            assert.equal('__typename' in section, false, 'helpers emit the client shape, not a wrapper typename');
             assert.equal(section.view_model.__typename, 'GenAISingleLayoutViewModel');
             assert.ok(primitive(section).__typename.startsWith('GenAI'), 'primitive carries its own typename');
             assert.ok(AI_RICH_PRIMITIVES.includes(primitive(section).__typename), primitive(section).__typename);
@@ -1135,8 +1137,24 @@ test('native-flow', async () => {
     assert.equal(getNativeFlowNameByButtonName('open_webview'), 'message_with_link');
     assert.equal(getNativeFlowNameByButtonName('address_message'), 'address_message');
     assert.equal(getNativeFlowNameByButtonName('mpm'), 'mpm');
+    assert.equal(getNativeFlowNameByButtonName('account_authentication_request'), 'account_authentication_request');
     assert.equal(NATIVE_FLOW_NAMES.includes('address_message'), true);
+    assert.equal(NATIVE_FLOW_NAMES.includes('account_authentication_request'), true);
     assert.equal(isWebSupportedButtonName('address_message'), false);
+    assert.equal(isWebSupportedButtonName('account_authentication_request'), false);
+
+    assert.equal(IN_THREAD_AUTH_STATUS.VERIFIED, 'VERIFIED');
+    assert.deepEqual(accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 600 }), {
+        account_authentication_request: { business_id: 'biz-1', ttl_minutes: 600 }
+    });
+    assert.deepEqual(accountAuthenticationResponse({ businessScopedPasskeyHash: 'hash-1', status: 'VERIFIED' }), {
+        account_authentication_request: { business_scoped_passkey_hash: 'hash-1', status: 'VERIFIED' }
+    });
+    assert.throws(() => accountAuthenticationRequest({ businessId: '', ttlMinutes: 1 }), TypeError);
+    assert.throws(() => accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 0 }), TypeError);
+    assert.throws(() => accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 1.5 }), TypeError);
+    assert.throws(() => accountAuthenticationResponse({ businessScopedPasskeyHash: '', status: 'VERIFIED' }), TypeError);
+    assert.throws(() => accountAuthenticationResponse({ businessScopedPasskeyHash: 'x', status: 'NOPE' }), TypeError);
 
     assert.equal(isWebSupportedButtonName('quick_reply'), true);
     assert.equal(isWebSupportedButtonName('cta_url'), true);
@@ -1574,10 +1592,15 @@ test('new-airich-sections-2.26.37.6', async () => {
 });
 
 test('airich-message-surface', async () => {
-    assert.deepEqual(AI_RICH_SUBMESSAGE_KINDS, ['text', 'inline_image', 'table', 'content_items']);
+    assert.deepEqual(AI_RICH_SUBMESSAGE_KINDS, ['text', 'inline_image', 'table', 'content_items', 'grid_image', 'code', 'dynamic', 'map', 'latex']);
+    assert.equal(AI_RICH_SUBMESSAGE_GRID_IMAGE, 1);
     assert.equal(AI_RICH_SUBMESSAGE_TEXT, 2);
     assert.equal(AI_RICH_SUBMESSAGE_INLINE_IMAGE, 3);
     assert.equal(AI_RICH_SUBMESSAGE_TABLE, 4);
+    assert.equal(AI_RICH_SUBMESSAGE_CODE, 5);
+    assert.equal(AI_RICH_SUBMESSAGE_DYNAMIC, 6);
+    assert.equal(AI_RICH_SUBMESSAGE_MAP, 7);
+    assert.equal(AI_RICH_SUBMESSAGE_LATEX, 8);
     assert.equal(AI_RICH_SUBMESSAGE_CONTENT_ITEMS, 9);
 
     assert.deepEqual(AIRichMessage.text('halo'), { messageType: 2, messageText: 'halo' });
@@ -1586,9 +1609,27 @@ test('airich-message-surface', async () => {
     assert.deepEqual(AIRichMessage.table({ rows: [{ items: ['a', 'b'], isHeading: true }] }).tableMetadata.rows[0].items, ['a', 'b']);
     assert.equal(AIRichMessage.contentItems({ items: [{ id: '1' }] }).messageType, 9);
 
+    assert.equal(AIRichMessage.gridImage({ gridImageUrl: { imagePreviewUrl: 'https://x/g.jpg' } }).messageType, 1);
+    assert.equal(AIRichMessage.gridImage({ imageUrls: [{ imagePreviewUrl: 'https://x/g.jpg' }] }).gridImageMetadata.imageUrls.length, 1);
+    assert.deepEqual(AIRichMessage.code({ language: 'js', blocks: ['const a = 1'] }).codeMetadata, {
+        codeLanguage: 'js', codeBlocks: [{ codeContent: 'const a = 1' }]
+    });
+    assert.equal(AIRichMessage.code({ blocks: [{ highlightType: 1, codeContent: 'x' }] }).codeMetadata.codeBlocks[0].highlightType, 1);
+    assert.deepEqual(AIRichMessage.dynamic({ type: 1, url: 'https://x/a.gif', loopCount: 2 }).dynamicMetadata, {
+        type: 1, url: 'https://x/a.gif', loopCount: 2
+    });
+    assert.deepEqual(AIRichMessage.map({ centerLatitude: 1, centerLongitude: 2 }).mapMetadata, {
+        centerLatitude: 1, centerLongitude: 2
+    });
+    assert.deepEqual(AIRichMessage.latex({ text: 'x^2' }).latexMetadata, { text: 'x^2' });
+
     assert.throws(() => aiRichSubmessage('tidak_ada'), TypeError);
     assert.throws(() => aiRichInlineImage({}), TypeError);
     assert.throws(() => aiRichTable({ rows: [] }), TypeError);
+    assert.throws(() => aiRichGridImage({}), TypeError);
+    assert.throws(() => aiRichCode({ blocks: [] }), TypeError);
+    assert.throws(() => aiRichCode({ blocks: [42] }), TypeError);
+    assert.throws(() => aiRichLatex({}), TypeError);
 
     const textSection = AIRichMessage.textSection('Halo');
     assert.equal(textSection.view_model.primitive.__typename, 'FOABloksPrimitive');

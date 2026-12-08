@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { MusicMessageStyle, STICKER_DEFAULT_AREA, StatusLinkType, channelSticker, linkSticker, locationSticker, messageSticker, musicSticker, normalizeStickers, readStickers, buildMusicMessage, isMusicHostAllowed, MUSIC_ALLOWED_HOSTS, readMusicMessage, stickerArea } from '../src/Utils/status-stickers.js';
+import { MusicMessageStyle, STICKER_DEFAULT_AREA, StatusLinkType, channelSticker, linkSticker, locationSticker, messageSticker, stickerMessageSticker, musicSticker, normalizeStickers, readStickers, buildMusicMessage, isMusicHostAllowed, MUSIC_ALLOWED_HOSTS, readMusicMessage, stickerArea } from '../src/messages/status-stickers.js';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { StatusFont, AssociationType, StatusNotificationType } from '../src/Types/Message.js';
-import { generateWAMessage, normalizeMessageContent, getContentType } from '../src/Utils/messages.js';
-import { STATUS_NOTIFICATION_TYPES, makeMessageAssociation, makeStatusAddYoursAssociation, makeStatusMentionMessage, prepareModernMessageContent, STATUS_AUDIENCE_DEFAULT_EMOJI, STATUS_AUDIENCE_DEFAULT_LIST_NAME, makeStatusAudienceMetadata } from '../src/Utils/modern-messages.js';
+import { generateWAMessage, normalizeMessageContent, getContentType } from '../src/messages/build.js';
+import { STATUS_NOTIFICATION_TYPES, makeMessageAssociation, makeStatusAddYoursAssociation, makeStatusMentionMessage, prepareModernMessageContent, STATUS_AUDIENCE_DEFAULT_EMOJI, STATUS_AUDIENCE_DEFAULT_LIST_NAME, makeStatusAudienceMetadata } from '../src/messages/modern.js';
 
 test('status-stickers', async () => {
     /**
@@ -87,6 +87,7 @@ test('status-stickers', async () => {
         assert.throws(() => linkSticker({}), TypeError);
         assert.throws(() => musicSticker({ title: 'Lagu' }), TypeError);
         assert.throws(() => messageSticker({ stanzaId: 'A' }), TypeError);
+        assert.throws(() => stickerMessageSticker({}), TypeError);
 
         assert.throws(() => normalizeStickers([{ polygonVertices: [{ x: 0, y: 0 }], location: {} }]), TypeError, 'needs four corners');
         assert.throws(
@@ -128,12 +129,13 @@ test('status-stickers', async () => {
         ]);
         const read = readStickers({ imageMessage: { interactiveAnnotations: stickers } });
 
-        assert.deepEqual(read.map(sticker => sticker.kind), ['location', 'channel', 'music']);
+        assert.deepEqual(read.map(sticker => sticker.kind), ['location', 'channel', 'music', 'sticker']);
         assert.equal(read[0].location.degreesLatitude, -6.2088);
         assert.ok(Math.abs(read[0].area.width - 0.4) < 1e-9);
         assert.ok(Math.abs(read[0].area.height - 0.2) < 1e-9);
         assert.equal(read[1].channel.newsletterName, 'La-Bail');
         assert.equal(read[2].music.title, 'Lagu');
+        assert.equal(read[3].sticker.url, 'https://mmg.whatsapp.net/sticker.webp');
 
         assert.deepEqual(readStickers({ imageMessage: {} }), []);
         assert.deepEqual(readStickers(undefined), []);
@@ -145,7 +147,7 @@ test('status-stickers', async () => {
      * "stickers" is already the sticker-pack content, so the name had to differ.
      */
     {
-        const { generateWAMessageContent } = await import('../src/Utils/messages.js');
+        const { generateWAMessageContent } = await import('../src/messages/build.js');
         const media = Buffer.alloc(1024, 7);
         const options = {
             upload: async () => ({ mediaUrl: 'https://mmg.whatsapp.net/x', directPath: '/x' }),
@@ -214,7 +216,7 @@ test('status-stickers', async () => {
 
     /** sendMessage takes it as music, next to the other content keys. */
     {
-        const { generateWAMessageContent } = await import('../src/Utils/messages.js');
+        const { generateWAMessageContent } = await import('../src/messages/build.js');
         const content = await generateWAMessageContent(
             { music: { songId: '123', title: 'Lagu', songUri: 'https://mmg.whatsapp.net/v/song.m4a' } },
             { upload: async () => ({}), logger: { debug() {}, warn() {}, info() {} } }
@@ -257,7 +259,7 @@ test('status-stickers', async () => {
      * library can still do is carry a real entry across unchanged.
      */
     {
-        const { generateWAMessageContent } = await import('../src/Utils/messages.js');
+        const { generateWAMessageContent } = await import('../src/messages/build.js');
         const options = { upload: async () => ({ directPath: '/v/x' }), logger: { debug() {}, warn() {}, info() {} } };
 
         const relayed = await generateWAMessageContent({
@@ -284,7 +286,7 @@ test('status-stickers', async () => {
      * consumption gate.
      */
     {
-        const { generateWAMessageContent } = await import('../src/Utils/messages.js');
+        const { generateWAMessageContent } = await import('../src/messages/build.js');
         const options = { upload: async () => ({ directPath: '/v/t62.7/abc.enc' }), logger: { debug() {}, warn() {}, info() {} } };
         const artwork = Buffer.from(
             '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/'

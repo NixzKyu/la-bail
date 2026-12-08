@@ -79,6 +79,10 @@ Paket ini menggabungkan lapisan socket, utilitas protokol, dukungan pengalamatan
 | 🗄️ Sesi di Database | Menyimpan sesi di SQLite, PostgreSQL, MySQL, MongoDB, Redis, atau NekoDB, bukan di berkas. |
 | 📦 ESM | Paket ESM-first, butuh Node.js 20+; disarankan Node.js 22 atau lebih baru. |
 
+### 🧱 Catatan Restructure
+
+Source sudah direstruktur jadi layout domain-based (bukan lagi campur gaya upstream). Import internal pakai path domain (`messages/`, `media/`, `chat/`, `crypto/`, `internal/`, dll) dan utilitas lokal yang dipakai bot tetap dipertahankan. Tujuannya: lebih gampang dirawat, gampang direbrand, dan nggak ngikut struktur upstream mentah.
+
 ### 🗺️ Apa Saja Yang Bisa Dilakukan?
 
 Baru di sini? Ini seluruh library dalam satu pandangan. Tiap baris menaut ke bagian yang memperlihatkan kodenya.
@@ -316,6 +320,31 @@ Baru di sini? Ini seluruh library dalam satu pandangan. Tiap baris menaut ke bag
 - [Lisensi](#-lisensi)
 
 ---
+
+## 🗂️ Struktur Source
+
+```text
+src/
+├── auth/           # state/auth providers (multi-file, sqlite, mysql, postgres, mongo, redis, dll)
+├── chat/           # chat utilities/modification
+├── crypto/         # crypto primitives (hkdf/md5/lt-hash/signal helpers)
+├── Defaults/       # default config/constants
+├── groups/         # group/community helpers
+├── internal/       # util internal (generics, ttl-cache, mutex, logger, dll)
+├── media/          # media upload/download/transcode
+├── messages/       # message build/decode/link-preview/features
+├── newsletter/     # channel/newsletter
+├── protocol/       # protocol helpers
+├── Signal/         # signal/group sessions
+├── Socket/         # socket layers
+├── Store/          # in-memory store
+├── Utils/          # util publik/custom (audio-sticker, extract-view-once, jid-parser)
+├── WABinary/       # wabinary encode/decode
+├── WAProto/        # proto (root package WAProto/)
+└── ...             # WAM, WAUSync, Voip, MessageBuilder, Types, dll
+```
+
+> Catatan: implementasi crypto/scraping helper yang dipakai repo ini dibuat lokal (tanpa bridge package eksternal).
 
 ## ⚙️ Kebutuhan
 

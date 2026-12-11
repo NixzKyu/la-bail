@@ -1724,6 +1724,7 @@ export namespace proto {
     }
 
     interface IBotMetadata {
+        responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
         responseStoppedByUser?: (boolean|null);
         botHistoryShareMetadata?: (proto.IBotHistoryShareMetadata|null);
@@ -1772,6 +1773,7 @@ export namespace proto {
     }
 
     class BotMetadata implements IBotMetadata {
+        public responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         public interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
         public responseStoppedByUser?: (boolean|null);
         public botHistoryShareMetadata?: (proto.IBotHistoryShareMetadata|null);
@@ -14146,6 +14148,23 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
+    interface IBotResponsePartMetadata {
+        morePartsExpected?: (boolean|null);
+    }
+
+    class BotResponsePartMetadata implements IBotResponsePartMetadata {
+        constructor(p?: proto.IBotResponsePartMetadata);
+        public morePartsExpected?: (boolean|null);
+        public _morePartsExpected?: "morePartsExpected";
+        public static create(properties?: proto.IBotResponsePartMetadata): proto.BotResponsePartMetadata;
+        public static encode(m: proto.IBotResponsePartMetadata, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.BotResponsePartMetadata;
+        public static fromObject(d: { [k: string]: any }): proto.BotResponsePartMetadata;
+        public static toObject(m: proto.BotResponsePartMetadata, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);
         reportingTag?: (Uint8Array|null);
@@ -14957,6 +14976,7 @@ export namespace proto {
     }
 
     interface ISyncActionValue {
+        teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
         communityNestingStateAction?: (proto.SyncActionValue.ICommunityNestingStateAction|null);
@@ -15053,6 +15073,7 @@ export namespace proto {
     }
 
     class SyncActionValue implements ISyncActionValue {
+        public teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         public businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         public hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
         public communityNestingStateAction?: (proto.SyncActionValue.ICommunityNestingStateAction|null);
@@ -15157,6 +15178,30 @@ export namespace proto {
     }
 
     namespace SyncActionValue {
+        interface ITeeClusterAssignmentAction {
+            clusterId?: (Uint8Array|null);
+            membershipPublicKey?: (Uint8Array|null);
+            tier?: (string|null);
+        }
+
+        class TeeClusterAssignmentAction implements ITeeClusterAssignmentAction {
+            constructor(p?: proto.SyncActionValue.ITeeClusterAssignmentAction);
+            public clusterId?: (Uint8Array|null);
+            public membershipPublicKey?: (Uint8Array|null);
+            public tier?: (string|null);
+            public _clusterId?: "clusterId";
+            public _membershipPublicKey?: "membershipPublicKey";
+            public _tier?: "tier";
+            public static create(properties?: proto.SyncActionValue.ITeeClusterAssignmentAction): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static encode(m: proto.SyncActionValue.ITeeClusterAssignmentAction, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static fromObject(d: { [k: string]: any }): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static toObject(m: proto.SyncActionValue.TeeClusterAssignmentAction, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
         interface IBusinessFolderChatPreferenceAction {
             preference?: (number|null);
         }

@@ -1,6 +1,6 @@
 {
   "name": "@nixzzy/la-bail",
-  "version": "1.4.12",
+  "version": "1.4.13",
   "description": "La-Bail is a WhatsApp multi-device library for Node.js, forked from WhiskeySockets/Baileys and maintained by Nixzzy / Bocil-Biasa.",
   "main": "src/index.js",
   "types": "src/index.d.ts",

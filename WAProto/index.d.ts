@@ -2778,6 +2778,7 @@ export namespace proto {
     namespace CertChain {
 
         interface INoiseCertificate {
+            signatureExtra?: (Uint8Array|null);
             details?: (Uint8Array|null);
             signature?: (Uint8Array|null);
         }
@@ -2798,6 +2799,8 @@ export namespace proto {
         namespace NoiseCertificate {
 
             interface IDetails {
+                keyExtra?: (Uint8Array|null);
+                certificateProfile?: (number|null);
                 serial?: (number|null);
                 issuerSerial?: (number|null);
                 key?: (Uint8Array|null);
@@ -5492,6 +5495,7 @@ export namespace proto {
         }
 
         interface IClientHello {
+            serverAuthProfile?: (number|null);
             ephemeral?: (Uint8Array|null);
             "static"?: (Uint8Array|null);
             payload?: (Uint8Array|null);
@@ -5505,6 +5509,7 @@ export namespace proto {
         }
 
         class ClientHello implements IClientHello {
+            public serverAuthProfile?: (number|null);
             constructor(p?: proto.HandshakeMessage.IClientHello);
             public ephemeral?: (Uint8Array|null);
             public static?: (Uint8Array|null);

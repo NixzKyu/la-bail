@@ -39126,6 +39126,7 @@ export const proto = $root.proto = (() => {
             ClientHello.prototype.pqMode = null;
             ClientHello.prototype.extendedEphemeral = null;
 
+            ClientHello.prototype.serverAuthProfile = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -39188,6 +39189,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(ClientHello.prototype, "_serverAuthProfile", {
+                get: $util.oneOfGetter($oneOfFields = ["serverAuthProfile"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ClientHello.create = function create(properties) {
                 return new ClientHello(properties);
             };
@@ -39215,6 +39221,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(72).int32(m.pqMode);
                 if (m.extendedEphemeral != null && Object.hasOwnProperty.call(m, "extendedEphemeral"))
                     w.uint32(82).bytes(m.extendedEphemeral);
+                if (m.serverAuthProfile != null && Object.hasOwnProperty.call(m, "serverAuthProfile"))
+                    w.uint32(96).int32(m.serverAuthProfile);
                 return w;
             };
 
@@ -39269,6 +39277,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 10: {
                             m.extendedEphemeral = r.bytes();
+                            break;
+                        }
+                    case 12: {
+                            m.serverAuthProfile = r.int32();
                             break;
                         }
                     default:
@@ -39376,6 +39388,9 @@ export const proto = $root.proto = (() => {
                     else if (d.extendedEphemeral.length >= 0)
                         m.extendedEphemeral = d.extendedEphemeral;
                 }
+                if (d.serverAuthProfile != null) {
+                    m.serverAuthProfile = d.serverAuthProfile >>> 0;
+                }
                 return m;
             };
 
@@ -39432,6 +39447,11 @@ export const proto = $root.proto = (() => {
                     d.extendedEphemeral = o.bytes === String ? $util.base64.encode(m.extendedEphemeral, 0, m.extendedEphemeral.length) : o.bytes === Array ? Array.prototype.slice.call(m.extendedEphemeral) : m.extendedEphemeral;
                     if (o.oneofs)
                         d._extendedEphemeral = "extendedEphemeral";
+                }
+                if (m.serverAuthProfile != null && m.hasOwnProperty("serverAuthProfile")) {
+                    d.serverAuthProfile = m.serverAuthProfile;
+                    if (o.oneofs)
+                        d._serverAuthProfile = "serverAuthProfile";
                 }
                 return d;
             };
@@ -90732,6 +90752,7 @@ export const proto = $root.proto = (() => {
         NoiseCertificate.prototype.details = null;
         NoiseCertificate.prototype.signature = null;
 
+        NoiseCertificate.prototype.signatureExtra = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -90746,6 +90767,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(NoiseCertificate.prototype, "_signatureExtra", {
+            get: $util.oneOfGetter($oneOfFields = ["signatureExtra"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         NoiseCertificate.create = function create(properties) {
             return new NoiseCertificate(properties);
         };
@@ -90757,6 +90783,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(10).bytes(m.details);
             if (m.signature != null && Object.hasOwnProperty.call(m, "signature"))
                 w.uint32(18).bytes(m.signature);
+            if (m.signatureExtra != null && Object.hasOwnProperty.call(m, "signatureExtra"))
+                w.uint32(26).bytes(m.signatureExtra);
             return w;
         };
 
@@ -90779,6 +90807,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 2: {
                         m.signature = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.signatureExtra = r.bytes();
                         break;
                     }
                 default:
@@ -90809,6 +90841,12 @@ export const proto = $root.proto = (() => {
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
+            if (d.signatureExtra != null) {
+                if (typeof d.signatureExtra === "string")
+                    $util.base64.decode(d.signatureExtra, m.signatureExtra = $util.newBuffer($util.base64.length(d.signatureExtra)), 0);
+                else if (d.signatureExtra.length >= 0)
+                    m.signatureExtra = d.signatureExtra;
+            }
             return m;
         };
 
@@ -90825,6 +90863,11 @@ export const proto = $root.proto = (() => {
                 d.signature = o.bytes === String ? $util.base64.encode(m.signature, 0, m.signature.length) : o.bytes === Array ? Array.prototype.slice.call(m.signature) : m.signature;
                 if (o.oneofs)
                     d._signature = "signature";
+            }
+            if (m.signatureExtra != null && m.hasOwnProperty("signatureExtra")) {
+                d.signatureExtra = o.bytes === String ? $util.base64.encode(m.signatureExtra, 0, m.signatureExtra.length) : o.bytes === Array ? Array.prototype.slice.call(m.signatureExtra) : m.signatureExtra;
+                if (o.oneofs)
+                    d._signatureExtra = "signatureExtra";
             }
             return d;
         };
@@ -90855,6 +90898,8 @@ export const proto = $root.proto = (() => {
             Details.prototype.subject = null;
             Details.prototype.key = null;
 
+            Details.prototype.keyExtra = null;
+            Details.prototype.certificateProfile = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -90887,6 +90932,16 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(Details.prototype, "_keyExtra", {
+                get: $util.oneOfGetter($oneOfFields = ["keyExtra"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(Details.prototype, "_certificateProfile", {
+                get: $util.oneOfGetter($oneOfFields = ["certificateProfile"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             Details.create = function create(properties) {
                 return new Details(properties);
             };
@@ -90904,6 +90959,10 @@ export const proto = $root.proto = (() => {
                     w.uint32(34).string(m.subject);
                 if (m.key != null && Object.hasOwnProperty.call(m, "key"))
                     w.uint32(42).bytes(m.key);
+                if (m.keyExtra != null && Object.hasOwnProperty.call(m, "keyExtra"))
+                    w.uint32(50).bytes(m.keyExtra);
+                if (m.certificateProfile != null && Object.hasOwnProperty.call(m, "certificateProfile"))
+                    w.uint32(64).int32(m.certificateProfile);
                 return w;
             };
 
@@ -90938,6 +90997,14 @@ export const proto = $root.proto = (() => {
                         }
                     case 5: {
                             m.key = r.bytes();
+                            break;
+                        }
+                    case 6: {
+                            m.keyExtra = r.bytes();
+                            break;
+                        }
+                    case 8: {
+                            m.certificateProfile = r.int32();
                             break;
                         }
                     default:
@@ -90981,6 +91048,15 @@ export const proto = $root.proto = (() => {
                     else if (d.key.length >= 0)
                         m.key = d.key;
                 }
+                if (d.keyExtra != null) {
+                    if (typeof d.keyExtra === "string")
+                        $util.base64.decode(d.keyExtra, m.keyExtra = $util.newBuffer($util.base64.length(d.keyExtra)), 0);
+                    else if (d.keyExtra.length >= 0)
+                        m.keyExtra = d.keyExtra;
+                }
+                if (d.certificateProfile != null) {
+                    m.certificateProfile = d.certificateProfile >>> 0;
+                }
                 return m;
             };
 
@@ -91015,6 +91091,16 @@ export const proto = $root.proto = (() => {
                     d.key = o.bytes === String ? $util.base64.encode(m.key, 0, m.key.length) : o.bytes === Array ? Array.prototype.slice.call(m.key) : m.key;
                     if (o.oneofs)
                         d._key = "key";
+                }
+                if (m.keyExtra != null && m.hasOwnProperty("keyExtra")) {
+                    d.keyExtra = o.bytes === String ? $util.base64.encode(m.keyExtra, 0, m.keyExtra.length) : o.bytes === Array ? Array.prototype.slice.call(m.keyExtra) : m.keyExtra;
+                    if (o.oneofs)
+                        d._keyExtra = "keyExtra";
+                }
+                if (m.certificateProfile != null && m.hasOwnProperty("certificateProfile")) {
+                    d.certificateProfile = m.certificateProfile;
+                    if (o.oneofs)
+                        d._certificateProfile = "certificateProfile";
                 }
                 return d;
             };

@@ -45376,6 +45376,7 @@ export const proto = $root.proto = (() => {
         Message.prototype.instantVideoMessage = null;
         Message.prototype.paymentDetailsMessage = null;
         Message.prototype.audioStickerPackMessage = null;
+        Message.prototype.upiQrImageMessage = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -46103,6 +46104,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(Message.prototype, "_upiQrImageMessage", {
+            get: $util.oneOfGetter($oneOfFields = ["upiQrImageMessage"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         Message.create = function create(properties) {
             return new Message(properties);
         };
@@ -46356,6 +46362,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.PaymentDetailsMessage.encode(m.paymentDetailsMessage, w.uint32(1130).fork()).ldelim();
             if (m.audioStickerPackMessage != null && Object.hasOwnProperty.call(m, "audioStickerPackMessage"))
                 $root.proto.Message.FutureProofMessage.encode(m.audioStickerPackMessage, w.uint32(1138).fork()).ldelim();
+            if (m.upiQrImageMessage != null && Object.hasOwnProperty.call(m, "upiQrImageMessage"))
+                $root.proto.Message.UpiQrImageMessage.encode(m.upiQrImageMessage, w.uint32(1146).fork()).ldelim();
             return w;
         };
 
@@ -46862,6 +46870,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 142: {
                         m.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 143: {
+                        m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -47493,6 +47505,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.audioStickerPackMessage: object expected");
                 m.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.fromObject(d.audioStickerPackMessage, n + 1);
             }
+            if (d.upiQrImageMessage != null) {
+                if (typeof d.upiQrImageMessage !== "object")
+                    throw TypeError(".proto.upiQrImageMessage: object expected");
+                m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.fromObject(d.upiQrImageMessage, n + 1);
+            }
             return m;
         };
 
@@ -48114,6 +48131,11 @@ export const proto = $root.proto = (() => {
                 d.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.toObject(m.audioStickerPackMessage, o);
                 if (o.oneofs)
                     d._audioStickerPackMessage = "audioStickerPackMessage";
+            }
+            if (m.upiQrImageMessage != null && m.hasOwnProperty("upiQrImageMessage")) {
+                d.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.toObject(m.upiQrImageMessage, o);
+                if (o.oneofs)
+                    d._upiQrImageMessage = "upiQrImageMessage";
             }
             return d;
         };
@@ -85476,10 +85498,16 @@ export const proto = $root.proto = (() => {
 
             ChatModeFutureProof.prototype.chatMode = null;
 
+            ChatModeFutureProof.prototype.internalPilot = null;
             let $oneOfFields;
 
             Object.defineProperty(ChatModeFutureProof.prototype, "_chatMode", {
                 get: $util.oneOfGetter($oneOfFields = ["chatMode"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(ChatModeFutureProof.prototype, "_internalPilot", {
+                get: $util.oneOfGetter($oneOfFields = ["internalPilot"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -85492,6 +85520,8 @@ export const proto = $root.proto = (() => {
                     w = $Writer.create();
                 if (m.chatMode != null && Object.hasOwnProperty.call(m, "chatMode"))
                     w.uint32(8).int32(m.chatMode);
+                if (m.internalPilot != null && Object.hasOwnProperty.call(m, "internalPilot"))
+                    $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.encode(m.internalPilot, w.uint32(162).fork()).ldelim();
                 return w;
             };
 
@@ -85510,6 +85540,10 @@ export const proto = $root.proto = (() => {
                     switch (t >>> 3) {
                     case 1: {
                             m.chatMode = r.int32();
+                            break;
+                        }
+                    case 20: {
+                            m.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
                     default:
@@ -85531,6 +85565,11 @@ export const proto = $root.proto = (() => {
                 if (d.chatMode != null) {
                     m.chatMode = d.chatMode >>> 0;
                 }
+                if (d.internalPilot != null) {
+                    if (typeof d.internalPilot !== "object")
+                        throw TypeError(".proto.internalPilot: object expected");
+                    m.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.fromObject(d.internalPilot, n + 1);
+                }
                 return m;
             };
 
@@ -85542,6 +85581,11 @@ export const proto = $root.proto = (() => {
                     d.chatMode = m.chatMode;
                     if (o.oneofs)
                         d._chatMode = "chatMode";
+                }
+                if (m.internalPilot != null && m.hasOwnProperty("internalPilot")) {
+                    d.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.toObject(m.internalPilot, o);
+                    if (o.oneofs)
+                        d._internalPilot = "internalPilot";
                 }
                 return d;
             };

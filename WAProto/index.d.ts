@@ -6338,6 +6338,7 @@ export namespace proto {
     }
 
     interface IMessage {
+        upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
         audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
         instantVideoMessage?: (proto.Message.IVideoMessage|null);
         paymentDetailsMessage?: (proto.Message.IPaymentDetailsMessage|null);
@@ -6464,6 +6465,7 @@ export namespace proto {
     }
 
     class Message implements IMessage {
+        public upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
         public audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
         public instantVideoMessage?: (proto.Message.IVideoMessage|null);
         public paymentDetailsMessage?: (proto.Message.IPaymentDetailsMessage|null);
@@ -6599,10 +6601,12 @@ export namespace proto {
 
     namespace Message {
         interface IChatModeFutureProof {
+            internalPilot?: (proto.Message.ChatModeFutureProof.IInternalPilotTrigger|null);
             chatMode?: (number|null);
         }
 
         class ChatModeFutureProof implements IChatModeFutureProof {
+            public internalPilot?: (proto.Message.ChatModeFutureProof.IInternalPilotTrigger|null);
             constructor(p?: proto.Message.IChatModeFutureProof);
             public chatMode?: (number|null);
             public _chatMode?: "chatMode";
